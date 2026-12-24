@@ -113,3 +113,30 @@ test("automatic refresh reads another set of live measurements", async ({
   );
   expect(response.ok()).toBeTruthy();
 });
+
+test("backup permissions and isolated recovery", async ({ page }) => {
+  test.setTimeout(150000);
+  await signIn(page, "viewer");
+  await page.locator("nav").getByText("Backups").click();
+  await expect(page.getByText("Administrator access required")).toBeVisible();
+  await expect(page.getByText("Create backup")).toHaveCount(0);
+  await page.getByLabel("Sign out").click();
+  await signIn(page, "admin");
+  await page.locator("nav").getByText("Backups").click();
+  await page.getByText("Create backup").click();
+  await expect(page.getByRole("status")).toContainText(
+    "Encrypted backup saved",
+    { timeout: 100000 },
+  );
+  await expect(
+    page.getByText("No MinIO restore test recorded").first(),
+  ).toBeVisible();
+  await page.getByText("Test restore").first().click();
+  await expect(page.getByRole("status")).toContainText("Restore verified", {
+    timeout: 30000,
+  });
+  await expect(
+    page.locator("main section").nth(1).getByText("MinIO restore verified"),
+  ).toBeVisible();
+  await page.screenshot({ path: "../.local/backups-page.png", fullPage: true });
+});

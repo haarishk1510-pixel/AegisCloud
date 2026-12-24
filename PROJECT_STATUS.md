@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 through 5 complete. Phase 6 partially implemented. Phase 7 console implemented. Phase 8 locally verified. Phases 9–10 pending. Advance only after checking the preceding phase.
+Phases 1 through 5 complete. Phase 6 partially implemented. Phase 7 console implemented. Phase 8 locally verified. Phase 9 verified locally. Phase 10 pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -59,4 +59,10 @@ TypeScript and Vite built successfully. Five Playwright cases passed across runs
 
 The Terraform lab module adopted the two existing namespaces and both lab NetworkPolicies. Only project labels changed during adoption. Confirmed drift detection, repair and zero final changes. The Dockerfile packages the existing demo startup code. Both the temporary cluster and the permanent lab passed delivery checks. The [workflow](.github/workflows/verify.yml) passed actionlint and its project scripts ran locally. No Git remote is configured, so no hosted run, push or publication occurred. Trivy and Checkov remain outside the workflow. See [delivery](DELIVERY.md) and [test evidence](TESTING.md#phase-8-verification).
 
-Phase 9 backup and disaster recovery is pending.
+## Phase 9 results
+
+MinIO was built in Colima from the pinned upstream source release after public image and binary downloads failed. The encrypted backup scheduler is running. Two sets were created. Three isolated restore drills passed across the MinIO and Mac copies. The MinIO restart preserved the first object. The source PostgreSQL instance remained online. All temporary helper pods and test databases were removed.
+
+The admin dashboard supports backup creation, test restores and verification history. Local checks passed 19 Python tests, the production frontend build and the live Playwright backup test. The scheduler requires a running process. One full six-hour interval has not yet been observed. See [scope and recovery](RECOVERY.md) and [measured results](TESTING.md#phase-9-recovery-drills).
+
+Phase 10 integration, benchmarking and GitHub preparation remain pending.

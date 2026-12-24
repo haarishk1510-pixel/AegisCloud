@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   TriangleAlert,
   Terminal,
+  DatabaseBackup,
   Camera,
   Sun,
   Moon,
@@ -35,6 +36,7 @@ import {
   type Entry,
   type Inventory,
 } from "./data";
+import { Backups } from "./Backups";
 import { Metrics } from "./Charts";
 const pages = [
   "Overview",
@@ -44,6 +46,7 @@ const pages = [
   "Security",
   "Snapshots",
   "Event logs",
+  "Backups",
 ];
 const icons = [
   LayoutDashboard,
@@ -53,6 +56,7 @@ const icons = [
   ShieldCheck,
   Camera,
   Terminal,
+  DatabaseBackup,
 ];
 function Brand() {
   return (
@@ -661,7 +665,9 @@ function Console({
               </button>
             </div>
           )}
-          {data ? (
+          {page === 7 ? (
+            <Backups session={s} />
+          ) : data ? (
             <Content
               review={s.role === "admin" ? review : undefined}
               key={page}

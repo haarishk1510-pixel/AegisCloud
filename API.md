@@ -34,3 +34,13 @@ Missing or invalid tokens return 401. Insufficient privileges return 403. Invali
 - GET /api/measurements returns up to 250 time-ordered observations from the preceding hour. CPU is in cores, memory in bytes, proxy latency in milliseconds and network rates in bytes per second. The UI adds received and transmitted traffic and displays KiB/s. Missing measurements are gaps.
 - POST /api/events/{event_id}/acknowledge requires admin access. An anomaly, degradation, deadline expiry or manual review can be acknowledged once. Repeating the request returns the original review timestamp. It never marks a service recovered.
 - GET /api/events includes reviewed_at. The console requests the latest 100 events and snapshots.
+
+## Backup administration
+
+All three routes require the admin role. The viewer receives 403.
+
+- GET /api/backups returns the latest 50 completed sets, their verification records, the latest job state and scheduler heartbeat status.
+- POST /api/backups creates and reads back a new encrypted set, returning 201 on success.
+- POST /api/backups/{code}/verify tests an existing MinIO set in disposable databases. The ID is 32 lowercase hexadecimal characters.
+
+Commands run synchronously. A conflicting operation returns 409. Missing archives in the local catalog return 404 on verification. Operational failures return 503 without exposing credentials. No route accepts a destination, executes an in-place restore or returns decrypted data.

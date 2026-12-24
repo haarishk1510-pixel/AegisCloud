@@ -21,3 +21,7 @@ The lab namespace denies ingress and egress by default. Demo pods can contact ea
 Denied API operations generate reason codes without request credentials. The report aggregates operational records stored in PostgreSQL. If storage fails, the API still rejects access and logs that auditing was unavailable. Database records are not immutable. The model only raises alerts. A statistical outlier never authorizes a rollback.
 
 Image vulnerability scanning and infrastructure misconfiguration scanning are outside the implemented coverage.
+
+## Backup boundary
+
+The local backup worker uses the existing project administrator kubeconfig for a short-lived read-only volume helper and Docker for pg_dump and disposable restore targets. Treat host process access as privileged. MinIO credentials and the independent archive encryption key are generated in .local. The API never returns them. See [recovery material handling](RECOVERY.md#protect-the-recovery-material).

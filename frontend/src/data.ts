@@ -57,7 +57,9 @@ export async function api(token: string, path: string, method = "GET") {
     headers: { Authorization: "Bearer " + token },
     method,
     cache: "no-store",
-    signal: AbortSignal.timeout(14000),
+    signal: AbortSignal.timeout(
+      path.startsWith("backups") && method === "POST" ? 300000 : 14000,
+    ),
   });
   if (!response.ok)
     throw new Error(

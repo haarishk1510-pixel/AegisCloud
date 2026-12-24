@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  generateName: grafana-backup-
+  namespace: aegis-monitoring
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 150
+  terminationGracePeriodSeconds: 1
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 472
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: reader
+      image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+      command: ["sleep", "140"]
+      securityContext:
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities: {drop: ["ALL"]}
+      resources:
+        requests: {cpu: 10m, memory: 24Mi}
+        limits: {cpu: 250m, memory: 128Mi}
+      volumeMounts:
+        - {name: source, mountPath: /source, readOnly: true}
+  volumes:
+    - name: source
+      persistentVolumeClaim:
+        claimName: grafana
+        readOnly: true

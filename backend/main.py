@@ -4,13 +4,13 @@ import secrets
 import subprocess
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Path, Depends, FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import cluster, storage
+from . import backups, cluster, storage
 
 app = FastAPI(title="AegisCloud", version="0.1.0", docs_url=None, redoc_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
@@ -110,6 +110,39 @@ def acknowledge(event_id: int, user=Depends(role)):
     if not result:
         raise HTTPException(404, "No reviewable event")
     return result
+
+
+def administrator(user=Depends(role)):
+    if user != "admin":
+        denied("administrator_required")
+        raise HTTPException(403, "Administrator required")
+
+
+def run_backup(action, code=None):
+    try:
+        return backups.job(action, code)
+    except BlockingIOError:
+        raise HTTPException(409, "Another backup operation is running") from None
+    except Exception as exc:
+        logging.getLogger("uvicorn.error").error("Backup job failed: %s", type(exc).__name__)
+        raise HTTPException(503, "Backup operation failed") from None
+
+
+@app.get("/api/backups", dependencies=[Depends(administrator)])
+def backup_history():
+    return backups.status()
+
+
+@app.post("/api/backups", status_code=201, dependencies=[Depends(administrator)])
+def create_backup():
+    return run_backup("create")
+
+
+@app.post("/api/backups/{code}/verify", dependencies=[Depends(administrator)])
+def verify_backup(code: str = Path(pattern="^[0-9a-f]{32}$")):
+    if not (backups.ROOT / (code + ".json")).is_file():
+        raise HTTPException(404, "Unknown backup")
+    return run_backup("verify", code)
 
 
 dist = storage.LOCAL.parent / "frontend" / "dist"

@@ -109,4 +109,8 @@ Start the API after the first build so it mounts frontend/dist. Run one telemetr
 
 Copy a local token with `pbcopy < .local/viewer.token` or `pbcopy < .local/admin.token`, paste it into the sign-in form and clear the clipboard with `pbcopy < /dev/null`. Sign out from the sidebar. Only the theme preference persists across refreshes. These tokens are separate from the eight-hour Kubernetes credentials.
 
-Select a measurement card to change the chart. Choose a time range and hover over the plot for readings. Select topology groups to see names and states. Click an event to expand details. Administrators can acknowledge selected incident types and capture inventory snapshots. Deployment and resource views are read-only. Database and volume restoration are planned for Phase 9.
+Select a measurement card to change the chart. Choose a time range and hover over the plot for readings. Select topology groups to see names and states. Click an event to expand details. Administrators can acknowledge selected incident types and capture inventory snapshots. Deployment and resource views are read-only. The Backups page verifies database recovery in isolated targets.
+
+## Phase 9 backup service
+
+Follow [backup startup and recovery](RECOVERY.md). Keep one scheduler running while the lab is active. Use the admin Backups page for recovery tests.

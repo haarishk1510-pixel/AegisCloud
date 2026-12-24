@@ -19,7 +19,7 @@ flowchart LR
   P -->|samples via query| ML[Isolation Forest worker]
   ML --> DB
   DB -->|scheduled dump| B[Backup job]
-  V[Demo data volume] -->|consistent archive| B
+  V[Grafana SQLite volume] -->|consistent archive| B
   B -->|S3 API| S[(MinIO)]
 ```
 
@@ -85,3 +85,22 @@ flowchart LR
   ChecksLocal --> Load[Build and load demo image]
   Load --> Lab[Permanent Kind lab]
 ```
+
+## Phase 9 recovery data flow
+
+```mermaid
+flowchart LR
+  Timer[Six-hour scheduler] --> Job[Local backup worker]
+  Admin[Admin console] --> Job
+  PG[PostgreSQL snapshot] --> Job
+  PVC[Grafana read-only volume] --> Job
+  Job --> E[Authenticated encrypted archive]
+  E --> M[MinIO volume in Colima]
+  E --> H[Mac copy]
+  H --> V[Recovery verifier]
+  M --> V
+  V --> Scratch[Network-isolated PostgreSQL]
+  V --> SQLite[In-memory SQLite]
+```
+
+Recovery records use local files so a database outage does not require a write to the application database. The [recovery guide](RECOVERY.md) covers service dependencies and failure domains.

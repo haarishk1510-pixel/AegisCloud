@@ -55,3 +55,17 @@ The Mac ran actionlint 1.7.12, Terraform 1.17.3 validation, 15 passing Python te
 The temporary aegis-ci cluster provisioned four Terraform resources, produced a clean second plan, accepted the HPA server dry run and deployed the locally built image. One HTTP startup request timed out before the retry passed. DNS, the root page, the logged request and network isolation passed. Cleanup removed only the temporary cluster.
 
 The permanent release passed after correcting a kubectl summary command. The second deployment reported unchanged. The monitoring request matched Loki, all four scrape targets were up, the API returned live scored data and 13 RBAC checks passed. The hosted Linux job remains untested. See [delivery instructions](DELIVERY.md).
+
+## Phase 9 recovery drills
+
+The first scheduled set contained five inventory snapshots, 29 events, 102 measurements, zero acknowledgements and one Grafana dashboard. Both copies passed verification. Restarting MinIO preserved the original object checksum. PostgreSQL remained up and telemetry continued advancing.
+
+| Backup and source | Isolated restore and checks | PostgreSQL age at start | Grafana age at start |
+|---|---:|---:|---:|
+| First, MinIO | 1.56 s | 15.19 s | 15.85 s |
+| First, Mac | 1.47 s | 16.89 s | 17.55 s |
+| Second, MinIO via browser | 1.56 s | 0.61 s | 1.31 s |
+
+The measurements include archive retrieval, decryption, integrity checks, scratch database startup, restore, comparison and cleanup. They exclude VM provisioning and application cutover. A six-hour schedule targets roughly six hours of potential data loss under normal operation. The measured archive ages are point-in-time observations. Sleep, process downtime and failed backups can extend the gap.
+
+The offline suite passed 19 tests with two pre-existing deprecation warnings. The cadence test uses simulated elapsed time. The initial scheduled run was observed live. The next six-hour run was not observed. Run `cd frontend && npm test -- --grep "backup permissions"` for the browser drill. It creates one real backup and tests the MinIO restore. The offline recover-files test uses synthetic data and never writes actual application data to a plaintext directory.
