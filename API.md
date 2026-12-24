@@ -27,3 +27,10 @@ Missing or invalid tokens return 401. Insufficient privileges return 403. Invali
 
 - Viewer and admin can read `GET /api/anomalies/latest`. The state is stale after a minute without measurements, warming_up until 16 prior samples exist, or scored. Scored results include a timestamp, raw measurements, severity, signal names, model score, deviations and nearby events.
 - Only admin can read `GET /api/security/report`. It summarizes access denials, anomalies, manual reviews and rollback actions over the last 24 hours with at most 50 recent records. This is operational event history. A viewer still has access to the general event feed.
+
+## Administration console
+
+- GET /api/session returns the current bearer role.
+- GET /api/measurements returns up to 250 time-ordered observations from the preceding hour. CPU is in cores, memory in bytes, proxy latency in milliseconds and network rates in bytes per second. The UI adds received and transmitted traffic and displays KiB/s. Missing measurements are gaps.
+- POST /api/events/{event_id}/acknowledge requires admin access. An anomaly, degradation, deadline expiry or manual review can be acknowledged once. Repeating the request returns the original review timestamp. It never marks a service recovered.
+- GET /api/events includes reviewed_at. The console requests the latest 100 events and snapshots.

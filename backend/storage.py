@@ -38,7 +38,8 @@ def event(kind, **details):
 
 def events(limit):
     with connect() as db:
-        return db.execute("SELECT * FROM lab_events ORDER BY id DESC LIMIT %s",
+        return db.execute("""SELECT e.*, a.reviewed_at FROM lab_events e
+               LEFT JOIN acknowledgements a ON a.event_id=e.id ORDER BY e.id DESC LIMIT %s""",
                           (limit,)).fetchall()
 
 
@@ -57,3 +58,28 @@ def audit_report():
             ORDER BY id DESC LIMIT 50
         """).fetchall()
     return dict(hours=24, counts=counts, recent=recent)
+
+
+def measurements():
+    with connect() as db:
+        return db.execute("""
+            SELECT sampled_at,cpu_cores,memory_bytes,latency_ms,rx_bps,tx_bps
+            FROM measurements WHERE sampled_at >= now()-interval '1 hour'
+            ORDER BY sampled_at DESC LIMIT 250
+        """).fetchall()[::-1]
+
+
+def acknowledge(event_id):
+    with connect() as db:
+        inserted = db.execute("""
+            INSERT INTO acknowledgements(event_id)
+            SELECT id FROM lab_events WHERE id=%s AND kind IN
+                ('degraded','manual_review','deadline_exceeded','anomaly')
+            ON CONFLICT DO NOTHING RETURNING *
+        """, (event_id,)).fetchone()
+        if inserted:
+            db.execute("INSERT INTO lab_events(kind, details) VALUES ('acknowledged', %s)",
+                       (Jsonb({"event_id": event_id, "role": "admin"}),))
+            return inserted
+        return db.execute("SELECT * FROM acknowledgements WHERE event_id=%s",
+                          (event_id,)).fetchone()

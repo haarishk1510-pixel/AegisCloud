@@ -34,12 +34,19 @@ def main():
                 kind text NOT NULL, details jsonb NOT NULL
             );
             GRANT SELECT, INSERT ON lab_events TO aegis_api;
+            CREATE TABLE IF NOT EXISTS acknowledgements (
+                event_id bigint PRIMARY KEY REFERENCES lab_events(id),
+                reviewed_at timestamptz NOT NULL DEFAULT now()
+            );
+            GRANT SELECT, INSERT ON acknowledgements TO aegis_api;
             CREATE TABLE IF NOT EXISTS measurements (
                 id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                 sampled_at timestamptz NOT NULL DEFAULT now(),
                 cpu_cores double precision NOT NULL, memory_bytes double precision NOT NULL,
                 latency_ms double precision NOT NULL
             );
+            ALTER TABLE measurements ADD COLUMN IF NOT EXISTS rx_bps double precision;
+            ALTER TABLE measurements ADD COLUMN IF NOT EXISTS tx_bps double precision;
             GRANT SELECT, INSERT ON measurements TO aegis_api;
         """)
     with connect() as db:

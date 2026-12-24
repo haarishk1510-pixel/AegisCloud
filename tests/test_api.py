@@ -53,3 +53,17 @@ def test_admin_report(headers, monkeypatch):
     assert audit == [("access_denied", {"reason": "administrator_required"})]
     assert client.get("/api/security/report", headers={"Authorization": "Bearer admin"}).status_code == 200
     assert client.get("/api/anomalies/latest").status_code == 401
+
+
+def test_console_access(headers, monkeypatch):
+    assert client.get("/api/session", headers=headers).json() == {"role": "viewer"}
+    assert client.get("/api/measurements").status_code == 401
+    monkeypatch.setattr(storage, "measurements", lambda: [])
+    assert client.get("/api/measurements", headers=headers).json() == []
+    path = "/api/events/7/acknowledge"
+    assert client.post(path, headers=headers).status_code == 403
+    admin = {"Authorization": "Bearer admin"}
+    monkeypatch.setattr(storage, "acknowledge", lambda event_id: {"event_id": event_id})
+    assert client.post(path, headers=admin).json() == {"event_id": 7}
+    monkeypatch.setattr(storage, "acknowledge", lambda event_id: None)
+    assert client.post(path, headers=admin).status_code == 404

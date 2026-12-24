@@ -24,17 +24,17 @@ def inventory():
             case "Pod":
                 states = status.get("containerStatuses", [])
                 data["pods"].append(dict(
-                    name=name, node=spec.get("nodeName"), phase=status.get("phase"),
+                    name=name, app=item["metadata"].get("labels", {}).get("app"), node=spec.get("nodeName"), phase=status.get("phase"),
                     ready=conditions.get("Ready", "Unknown"),
                     containers=len(spec["containers"]),
                     running=sum("running" in c["state"] for c in states),
                     restarts=sum(c["restartCount"] for c in states)))
             case "Deployment":
                 data["deployments"].append(dict(
-                    name=name, desired=spec.get("replicas", 1),
+                    name=name, revision=item["metadata"].get("annotations", {}).get("deployment.kubernetes.io/revision"), desired=spec.get("replicas", 1),
                     available=status.get("availableReplicas", 0),
                     updated=status.get("updatedReplicas", 0)))
             case "Service":
-                data["services"].append(dict(name=name, address=spec.get("clusterIP"),
+                data["services"].append(dict(name=name, app=spec.get("selector", {}).get("app"), address=spec.get("clusterIP"),
                                              ports=[p["port"] for p in spec.get("ports", [])]))
     return data

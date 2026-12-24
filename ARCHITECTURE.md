@@ -65,3 +65,7 @@ The Python collector queries Prometheus through the Kubernetes API every 15 seco
 PostgreSQL stores each measurement. The detector uses up to 240 earlier samples within two hours and scores a held-out sample. Isolation Forest uses 64 trees and a fixed seed. For each signal, positive deviations use a median and scaled median absolute deviation with minimum spreads of 0.001 cores, 256 KiB and 1 ms. A three-spread increase with isolation score at least 0.55 produces a warning. Six and twelve spreads trigger high and critical alerts independently, including on previously constant signals. These thresholds are provisional.
 
 Nearby recovery and scaling events from the preceding two minutes are linked by time only. The collector writes alert events and takes no corrective action. Historical measurement rows currently accumulate without automatic deletion.
+
+## Phase 7 console
+
+FastAPI serves the compiled React, TypeScript and Tailwind assets after the API routes. The browser holds a bearer token in memory and polls the same origin 15 seconds after each refresh. A failed refresh labels the previous result as stale. The API checks roles independently of the browser. Inventory comes from Kubernetes, history comes from PostgreSQL, and telemetry comes from the collector. The topology follows node assignments and app label matches in the demo namespace.

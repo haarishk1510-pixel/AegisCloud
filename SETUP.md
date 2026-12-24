@@ -89,3 +89,20 @@ Restart your API and recovery terminals after changing their code. With Promethe
 ```
 
 Stop it with Ctrl+C. Allow about four minutes for 17 observations. Run `.venv/bin/python scripts/access.py` again before the eight-hour credentials expire or when restarting the cluster. Each new request or sample reads the refreshed files. The provisioning script needs the dedicated administrator kubeconfig. See [local controls](SECURITY.md).
+
+## Phase 7 console
+
+Open [AegisCloud](http://127.0.0.1:8000/) while the API is running. To install or rebuild, use Node 24 and the existing Python environment. Start the cluster, demo, database and monitoring first. Run from the repository root.
+
+```sh
+(cd frontend && npm ci && npm run build)
+.venv/bin/python -m backend.bootstrap
+.venv/bin/python scripts/access.py
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the API after the first build so it mounts frontend/dist. Run one telemetry collector and one recovery observer in separate terminals as described above. Restart older collectors after the database upgrade to populate the network chart. The Grafana link requires the Phase 4 port forward.
+
+Copy a local token with `pbcopy < .local/viewer.token` or `pbcopy < .local/admin.token`, paste it into the sign-in form and clear the clipboard with `pbcopy < /dev/null`. Sign out from the sidebar. Only the theme preference persists across refreshes. These tokens are separate from the eight-hour Kubernetes credentials.
+
+Select a measurement card to change the chart. Choose a time range and hover over the plot for readings. Select topology groups to see names and states. Click an event to expand details. Administrators can acknowledge selected incident types and capture inventory snapshots. Deployment and resource views are read-only. Database and volume restoration are planned for Phase 9.

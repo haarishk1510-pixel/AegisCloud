@@ -41,3 +41,9 @@ These are single-run wall times measured by polling. The first observation is no
 Run `.venv/bin/python -m pytest -q -s` for the offline suite. The deterministic synthetic holdout trains on 120 samples, then evaluates 60 clean observations and 30 separately generated observations with one metric multiplied by four. The measured result was 3 false alerts out of 60 clean samples (5%) and 30 detected spikes out of 30. These results do not estimate real-world accuracy.
 
 Run `bash scripts/verify_isolation.sh` to test the expected demo path, block an isolated client and remove it. Run `.venv/bin/python scripts/verify_phase6.py` after 17 live observations. This checks 13 expected permission decisions, reads inventory, intentionally generates one viewer denial, confirms admin reporting and requires a scored sample. The test denial is a real audit record.
+
+## Phase 7 console
+
+After building and starting the lab, run `cd frontend && npm test` with Google Chrome installed. The tests expect a ready node, telemetry and earlier verified and degraded events. Each full run creates one real inventory snapshot. To skip that write, use `npm test -- --grep-invert 'administrator saves'`. Screenshots and temporary artifacts stay in .local.
+
+Five Playwright cases passed across runs, covering admin capture, viewer access, snapshot persistence, desktop and 390px mobile views, theme switching, topology, chart selection, event filtering, incident review controls and automatic refresh. The review UI test intercepts the write. A separate live PostgreSQL transaction confirmed review insertion and idempotence and was rolled back. The Python suite passed 15 tests with two existing dependency warnings.

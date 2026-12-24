@@ -5,6 +5,7 @@ import subprocess
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -86,3 +87,31 @@ def security_report(user=Depends(role)):
         denied("administrator_required")
         raise HTTPException(403, "Administrator required")
     return storage.audit_report()
+
+
+@app.get("/api/session")
+def session(user=Depends(role)):
+    return {"role": user}
+
+
+@app.get("/api/measurements")
+def measurements(user=Depends(role)):
+    return storage.measurements()
+
+
+
+
+@app.post("/api/events/{event_id}/acknowledge")
+def acknowledge(event_id: int, user=Depends(role)):
+    if user != "admin":
+        denied("administrator_required")
+        raise HTTPException(403, "Administrator required")
+    result = storage.acknowledge(event_id)
+    if not result:
+        raise HTTPException(404, "No reviewable event")
+    return result
+
+
+dist = storage.LOCAL.parent / "frontend" / "dist"
+if dist.is_dir():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="console")

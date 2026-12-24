@@ -1,6 +1,8 @@
 # AegisCloud
 Autonomous Cloud Infrastructure Management Platform
 
+[Open the local console](http://127.0.0.1:8000/) · [Build and sign in](SETUP.md#phase-7-console)
+
 A ₹0 local lab for learning how to run and recover containerized applications. The first MVP will show one real workload, its availability and the outcome of a recovery drill on a Mac. See [current progress and phase gates](PROJECT_STATUS.md) before trying to run it.
 
 - [Inspect your Mac and check readiness](SETUP.md)

@@ -33,13 +33,20 @@ def sample():
         if query('up{job="kubelet"}') != 1:
             raise ValueError("Kubelet unavailable")
         cpu, memory = query(CPU), query(MEM)
+        traffic = []
+        for direction in ("receive", "transmit"):
+            try:
+                traffic.append(query('sum(rate(container_network_' + direction +
+                                     '_bytes_total{namespace="aegis-lab"}[2m]))'))
+            except (ValueError, httpx.HTTPError):
+                traffic.append(None)
         start = time.perf_counter()
         if client.get(DEMO).raise_for_status().text.strip() != "AegisCloud":
             raise ValueError("Unexpected service response")
         latency = (time.perf_counter()-start)*1000
     with connect() as db:
-        db.execute("INSERT INTO measurements(cpu_cores,memory_bytes,latency_ms) VALUES (%s,%s,%s)",
-                   (cpu, memory, latency))
+        db.execute("INSERT INTO measurements(cpu_cores,memory_bytes,latency_ms,rx_bps,tx_bps) VALUES (%s,%s,%s,%s,%s)",
+                   (cpu, memory, latency, *traffic))
     print(json.dumps(dict(cpu_cores=cpu, memory_bytes=memory, latency_ms=latency)), flush=True)
 
 
