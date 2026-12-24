@@ -11,3 +11,27 @@ Phase 3 verification passed all three pytest cases and the live restart check. S
 With Grafana forwarded locally and the instrumented demo running, execute `.venv/bin/python scripts/verify_monitoring.py`. The script reads the provisioned dashboard through Grafana, sends a warmup and a uniquely marked request, checks four targets and six numeric panels, and searches Loki for that exact marker. Allow two minutes on a fresh deployment. The request counter appears after log traffic reaches Alloy.
 
 The live check passed with a counter increase from 2 to 3, four targets up and matching marker 09a5bba068fb49cb8dce604a5f3fdd04. Demo working memory was 380928 bytes. This is a point sample, not a performance benchmark.
+
+## Phase 5 drills
+
+Run one command at a time with the observer running and the demo healthy. These commands change only the demo in aegis-lab and write measurements to the project database. Pod deletion and liveness failure can interrupt service. Keep other deployments and tests idle.
+
+```sh
+.venv/bin/python -m backend.drills load
+.venv/bin/python -m backend.drills pod
+.venv/bin/python -m backend.drills liveness
+.venv/bin/python -m backend.drills rollout
+```
+
+Wait for the observer to verify recovery before starting another drill. If interrupted, inspect the demo and reapply the reviewed baseline with `bash scripts/demo.sh` if needed. The CPU process has a 55-second timeout inside the container. The rollout drill includes a fallback that removes its own invalid readiness path on timeout. The fallback did not run during the recorded test.
+
+### Measured results on the local M4
+
+| Drill | First drill observation | Verified outcome from start |
+|---|---|---|
+| 100m CPU-limited load | 69m sample at scale-up | 3 ready replicas at 25.5 s, back to 1 at 162.7 s |
+| Delete one demo pod | Original UID gone or terminating at 0.10 s | Replacement and HTTP success at 1.23 s |
+| Move the index file | HTTP failed at 0.12 s | Same pod, restart count increased and HTTP passed at 44.00 s |
+| Invalid readiness path | Template change at 0.09 s | Restored template and HTTP passed at 36.95 s |
+
+These are single-run wall times measured by polling. The first observation is not the controller detection time. The observer missed the short pod replacement between polls, but the drill recorded it. During liveness failure the HPA temporarily lacked a CPU reading for the unready pod. The failed rollout retained one available replica. PostgreSQL recorded the deadline breach, generation 7 rollback and successful worker verification 37.0 seconds after the observer flagged degradation.

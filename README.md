@@ -11,3 +11,5 @@ No hosted infrastructure, credit card or cloud account is required. GitHub Actio
 The [local API](API.md) now reads live cluster inventory and saves PostgreSQL snapshots. See [verification instructions](TESTING.md).
 
 [Local Grafana dashboard](http://127.0.0.1:3000/d/aegis) shows demo CPU, memory, network, request logs and collector status. See [monitoring setup](SETUP.md#phase-4-monitoring) for access.
+
+[Recovery and autoscaling](SETUP.md#phase-5-recovery-and-autoscaling) combine Kubernetes probes and HPA with a local rollback observer. See [failure drill results](TESTING.md#phase-5-drills).

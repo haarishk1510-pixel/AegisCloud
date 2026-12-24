@@ -36,3 +36,10 @@ def test_outage(headers, monkeypatch, module, method, url, error):
     response = client.get(url, headers=headers)
     assert response.status_code == 503
     assert "private" not in response.text
+
+
+def test_events(headers, monkeypatch):
+    monkeypatch.setattr(storage, "events", lambda limit: [{"kind": "verified"}])
+    assert client.get("/api/events").status_code == 401
+    assert client.get("/api/events?limit=0", headers=headers).status_code == 422
+    assert client.get("/api/events", headers=headers).json() == [{"kind": "verified"}]

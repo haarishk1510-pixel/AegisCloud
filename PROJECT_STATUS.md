@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 through 4 complete. All later phases pending. Advance only after checking the preceding phase.
+Phases 1 through 5 complete. All later phases pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -37,4 +37,8 @@ Complete. PostgreSQL 17 on aegis-pg17 and loopback FastAPI service configured. V
 
 Complete. Four running monitoring pods with zero restarts at inspection and four bound persistent claims. All seven Grafana panel queries verified through the API. A marked HTTP request increased the Alloy counter and appeared in Loki. Backend health returned ok and three regression tests passed with two existing warnings. The Kind node used roughly 1.05 GiB at inspection. See [setup](SETUP.md) and [verification](TESTING.md).
 
-Next is Phase 5, recovery and autoscaling. Metrics Server still needs an additional image download in Colima. Rollback, HPA and failure drills are pending.
+## Phase 5 results
+
+Complete. Metrics Server v0.8.1, HTTP probes, bounded CPU HPA, host recovery observer and authenticated event history verified. The demo scaled 1 → 3 → 2 → 1. Native replacement, native restart and custom failed rollout recovery passed. See [measured drill results](TESTING.md#phase-5-drills). Seven pytest cases passed with two existing warnings. API inventory matched kubectl and snapshot 2 was saved.
+
+Next is Phase 6, security controls and anomaly detection. The observer still uses the local administrator kubeconfig and holds its rollback baseline in memory. The lab is single-node.

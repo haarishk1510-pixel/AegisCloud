@@ -28,6 +28,12 @@ def main():
                 inventory jsonb NOT NULL
             );
             GRANT SELECT, INSERT ON snapshots TO aegis_api;
+            CREATE TABLE IF NOT EXISTS lab_events (
+                id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                observed_at timestamptz NOT NULL DEFAULT now(),
+                kind text NOT NULL, details jsonb NOT NULL
+            );
+            GRANT SELECT, INSERT ON lab_events TO aegis_api;
         """)
     with connect() as db:
         db.execute("SELECT id FROM snapshots LIMIT 1")

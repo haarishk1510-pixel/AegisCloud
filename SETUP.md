@@ -56,3 +56,17 @@ kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-monitoring 
 Keep the forwarding terminal open. Visit [AegisCloud in Grafana](http://127.0.0.1:3000/d/aegis). Sign in as **admin**. In another terminal use `pbcopy < .local/grafana-password` to copy the generated password, paste into Grafana and clear the clipboard with `pbcopy < /dev/null`. Keep the file private. It initializes a fresh Grafana database only. Changing it later does not reset an existing password.
 
 Use Ctrl+C in the forwarding terminal to close browser access. The workloads continue collecting while the cluster runs. After a VM restart, rerun the monitoring script to refresh the kubelet address and public certificate, then restart forwarding. The four local-path claims survive pod recreation but deleting the cluster can erase their contents. A 1 GiB claim is a storage request, not an enforced filesystem quota.
+
+## Phase 5 recovery and autoscaling
+
+Start the cluster and database first. Run from the repository root with the Python environment installed. Reapply the scaling configuration after a cluster address or certificate change.
+
+```sh
+bash scripts/scaling.sh
+.venv/bin/python -m backend.bootstrap
+.venv/bin/python -m backend.recovery
+```
+
+Keep one observer running in its own terminal and wait for the verified event before deploying changes. Restart the API after upgrading its code. Stop the observer with Ctrl+C. Kubernetes probes and autoscaling continue without it. The observer needs PostgreSQL and the local Kind administrator kubeconfig. It keeps the last verified pod template in memory. Restarting it during an outage loses that baseline. If no baseline exists, inspect deployment history and restore a reviewed revision manually.
+
+The setup script fetches five checksum-pinned Kubernetes SIGs Metrics Server v0.8.1 manifests, uses the dedicated node's public certificate chain for kubelet verification and applies the demo and HPA. The upstream aggregated API registration skips server certificate verification on the API server to Metrics Server connection. Keep this setup confined to the local lab.

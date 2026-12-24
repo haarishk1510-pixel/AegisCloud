@@ -28,3 +28,15 @@ def history(limit):
         return db.execute(
             "SELECT * FROM snapshots ORDER BY id DESC LIMIT %s", (limit,)
         ).fetchall()
+
+
+def event(kind, **details):
+    with connect() as db:
+        db.execute("INSERT INTO lab_events(kind, details) VALUES (%s, %s)",
+                   (kind, Jsonb(details)))
+
+
+def events(limit):
+    with connect() as db:
+        return db.execute("SELECT * FROM lab_events ORDER BY id DESC LIMIT %s",
+                          (limit,)).fetchall()

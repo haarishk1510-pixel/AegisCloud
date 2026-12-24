@@ -57,3 +57,9 @@ def capture(user=Depends(role)):
 @app.get("/api/snapshots")
 def snapshots(limit: int = Query(20, ge=1, le=100), user=Depends(role)):
     return storage.history(limit)
+
+
+@app.get("/api/events")
+def events(limit: int = Query(20, ge=1, le=100), user=Depends(role)):
+    """Recent recovery incidents, verification results and replica changes."""
+    return storage.events(limit)
