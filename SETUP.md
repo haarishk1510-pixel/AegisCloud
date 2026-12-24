@@ -15,3 +15,15 @@ After provisioning, run `bash scripts/preflight.sh --ready`. This also checks fo
 Keep Docker Desktop stopped if already stopped. Use the explicit Docker context `colima-aegis`, private kubeconfig `.local/kubeconfig` and Kubernetes context `kind-aegis`. Never point a drill at the default context. A Docker client can be installed even when no engine is running. Colima supplies the Linux VM where the engine runs.
 
 Do not commit local configuration, credentials, database dumps or Terraform state. Keep generated private files under .local with owner-only permissions.
+
+## Run the local demo
+
+With Docker CLI, kubectl, Colima and Kind installed, run from the repository root. The first run downloads images. The second script applies the demo manifest and checks DNS and HTTP inside the pod.
+
+```sh
+bash scripts/cluster.sh
+bash scripts/demo.sh
+kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-lab port-forward service/demo 8080:80
+```
+
+Open http://127.0.0.1:8080 to see the plain text AegisCloud response. Press Ctrl+C to end forwarding. Run `colima stop aegis` to free VM memory without deleting the cluster. Repeat the startup commands to resume.

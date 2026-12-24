@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phase 1 complete. Phase 2 approved. All later phases pending. Advance only after checking the preceding phase.
+Phases 1 and 2 complete. All later phases pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -22,3 +22,9 @@ Initially absent from PATH were Colima, Lima, Kind, Helm, Terraform, Trivy, Chec
 8. Validate Terraform, detect controlled drift and verify CI builds, tests, scans and disposable deployment.
 9. Schedule backups and restore database and volume into isolated targets. Compare checksums and measure recovery time and data gap.
 10. Run all failure scenarios, benchmark resource use, review documentation and prepare repository for publication.
+
+## Phase 2 results
+
+Completed. Homebrew installed Colima 0.10.3, Lima 2.3.1 and Kind 0.33.0. The aegis VM runs ARM64 Docker 29.5.2 with 4 CPUs, 6 GiB memory and a 24 GiB disk. Default Docker context remained desktop-linux. Kind created one Kubernetes 1.37.0 node. API readyz returned ok, node Ready and CoreDNS rollout passed. Demo deployment rolled out, DNS returned 10.96.43.38 and in-cluster HTTP returned AegisCloud. The service address can change.
+
+VM left running. Phase 3 pending approval for PostgreSQL image and persistent volume outside the workspace. No backend or dashboard yet.
