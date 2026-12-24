@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 through 3 complete. All later phases pending. Advance only after checking the preceding phase.
+Phases 1 through 4 complete. All later phases pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -33,4 +33,8 @@ VM left running.
 
 Complete. PostgreSQL 17 on aegis-pg17 and loopback FastAPI service configured. Verified one Ready node, one running demo pod, one available deployment and one service against kubectl. Three pytest cases passed. Live viewer write denial, admin creation and exact retrieval of snapshot 1 after a database restart passed. See [tests](TESTING.md).
 
-Next is Phase 4 observability. Additional container downloads and persistent storage outside the workspace require approval. No dashboard or continuous metrics yet.
+## Phase 4 results
+
+Complete. Four running monitoring pods with zero restarts at inspection and four bound persistent claims. All seven Grafana panel queries verified through the API. A marked HTTP request increased the Alloy counter and appeared in Loki. Backend health returned ok and three regression tests passed with two existing warnings. The Kind node used roughly 1.05 GiB at inspection. See [setup](SETUP.md) and [verification](TESTING.md).
+
+Next is Phase 5, recovery and autoscaling. Metrics Server still needs an additional image download in Colima. Rollback, HPA and failure drills are pending.

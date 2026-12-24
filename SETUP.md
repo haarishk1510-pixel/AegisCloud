@@ -42,3 +42,17 @@ bash scripts/database.sh
 Use Ctrl+C in the server terminal to stop the API. Stop the database with `docker --context colima-aegis stop aegis-postgres`. Reuse the database script to start it again. PostgreSQL 17 stores data in volume aegis-pg17 inside Colima and publishes on 127.0.0.1 port 55432. Keep .local files private and intact. Losing the VM can destroy the volume. A volume is not a backup.
 
 See [API access](API.md) and [testing](TESTING.md).
+
+## Phase 4 monitoring
+
+After starting the cluster and creating the Python environment, run these commands from the repository root. The first command updates the demo with a logged HTTP endpoint.
+
+```sh
+bash scripts/demo.sh
+bash scripts/monitoring.sh
+kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-monitoring port-forward --address=127.0.0.1 svc/grafana 3000:3000
+```
+
+Keep the forwarding terminal open. Visit [AegisCloud in Grafana](http://127.0.0.1:3000/d/aegis). Sign in as **admin**. In another terminal use `pbcopy < .local/grafana-password` to copy the generated password, paste into Grafana and clear the clipboard with `pbcopy < /dev/null`. Keep the file private. It initializes a fresh Grafana database only. Changing it later does not reset an existing password.
+
+Use Ctrl+C in the forwarding terminal to close browser access. The workloads continue collecting while the cluster runs. After a VM restart, rerun the monitoring script to refresh the kubelet address and public certificate, then restart forwarding. The four local-path claims survive pod recreation but deleting the cluster can erase their contents. A 1 GiB claim is a storage request, not an enforced filesystem quota.

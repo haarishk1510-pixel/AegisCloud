@@ -42,3 +42,11 @@ flowchart LR
 | Kubernetes access controls | EKS access management and Kubernetes RBAC |
 
 This single-machine design shares a failure domain. It cannot demonstrate multi-zone availability or survival of total disk loss. No AWS resources will be created.
+
+## Phase 4 deployment
+
+Prometheus v3.5.1 scrapes four targets every 15 seconds. It reads CPU, working memory and network counters directly from the Kind kubelet over TLS using its public certificate chain and nodes/metrics read permission. The other targets are Prometheus itself, Loki 3.6.3 and Alloy v1.12.2. Prometheus retention is six hours with a 700 MB size setting. Loki uses a 24-hour retention policy with asynchronous compaction.
+
+Alloy discovers demo pods using namespace-scoped access to pods and logs. A request to /cgi-bin/request emits a bounded marker. Alloy counts matching log lines and forwards logs to Loki. The counter can reset or replay during collector restarts. It excludes root requests and readiness probes. No latency instrumentation yet.
+
+Grafana 12.3.1 queries both backends from inside Kubernetes. Only the Grafana port is forwarded to the Mac. Internal metrics and log endpoints trust the isolated lab network. Network policy enforcement is pending. Avoid sending private information as request markers.

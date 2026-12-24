@@ -9,3 +9,5 @@ A ₹0 local lab for learning how to run and recover containerized applications.
 No hosted infrastructure, credit card or cloud account is required. GitHub Actions will be optional and local checks will remain the default.
 
 The [local API](API.md) now reads live cluster inventory and saves PostgreSQL snapshots. See [verification instructions](TESTING.md).
+
+[Local Grafana dashboard](http://127.0.0.1:3000/d/aegis) shows demo CPU, memory, network, request logs and collector status. See [monitoring setup](SETUP.md#phase-4-monitoring) for access.
