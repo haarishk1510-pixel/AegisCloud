@@ -7,3 +7,5 @@ A ₹0 local lab for learning how to run and recover containerized applications.
 - [Architecture, resource budget and AWS mapping](ARCHITECTURE.md)
 
 No hosted infrastructure, credit card or cloud account is required. GitHub Actions will be optional and local checks will remain the default.
+
+The [local API](API.md) now reads live cluster inventory and saves PostgreSQL snapshots. See [verification instructions](TESTING.md).

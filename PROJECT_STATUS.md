@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 and 2 complete. All later phases pending. Advance only after checking the preceding phase.
+Phases 1 through 3 complete. All later phases pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -27,4 +27,10 @@ Initially absent from PATH were Colima, Lima, Kind, Helm, Terraform, Trivy, Chec
 
 Completed. Homebrew installed Colima 0.10.3, Lima 2.3.1 and Kind 0.33.0. The aegis VM runs ARM64 Docker 29.5.2 with 4 CPUs, 6 GiB memory and a 24 GiB disk. Default Docker context remained desktop-linux. Kind created one Kubernetes 1.37.0 node. API readyz returned ok, node Ready and CoreDNS rollout passed. Demo deployment rolled out, DNS returned 10.96.43.38 and in-cluster HTTP returned AegisCloud. The service address can change.
 
-VM left running. Phase 3 pending approval for PostgreSQL image and persistent volume outside the workspace. No backend or dashboard yet.
+VM left running.
+
+## Phase 3 results
+
+Complete. PostgreSQL 17 on aegis-pg17 and loopback FastAPI service configured. Verified one Ready node, one running demo pod, one available deployment and one service against kubectl. Three pytest cases passed. Live viewer write denial, admin creation and exact retrieval of snapshot 1 after a database restart passed. See [tests](TESTING.md).
+
+Next is Phase 4 observability. Additional container downloads and persistent storage outside the workspace require approval. No dashboard or continuous metrics yet.

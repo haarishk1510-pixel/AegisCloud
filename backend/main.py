@@ -1,0 +1,59 @@
+import json
+import logging
+import secrets
+import subprocess
+
+import psycopg
+from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPBearer
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from . import cluster, storage
+
+app = FastAPI(title="AegisCloud", version="0.1.0", docs_url=None, redoc_url=None)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+bearer = HTTPBearer(auto_error=False)
+
+
+def role(auth=Depends(bearer)):
+    if auth:
+        for name in ("viewer", "admin"):
+            token = (storage.LOCAL / f"{name}.token").read_bytes().strip()
+            if token and secrets.compare_digest(auth.credentials.encode(), token):
+                return name
+    raise HTTPException(401, "Bearer token required", headers={"WWW-Authenticate": "Bearer"})
+
+
+async def unavailable(request, error):
+    logging.getLogger("uvicorn.error").warning(json.dumps({
+        "event": "dependency_unavailable", "path": request.url.path,
+        "error": type(error).__name__}))
+    return JSONResponse({"detail": "Local dependency unavailable"}, status_code=503)
+
+
+for failure in (psycopg.Error, subprocess.SubprocessError, OSError, json.JSONDecodeError):
+    app.add_exception_handler(failure, unavailable)
+
+
+@app.get("/health")
+def health():
+    """Process liveness only."""
+    return {"status": "ok"}
+
+
+@app.get("/api/inventory")
+def live(user=Depends(role)):
+    return cluster.inventory()
+
+
+@app.post("/api/snapshots", status_code=201)
+def capture(user=Depends(role)):
+    if user != "admin":
+        raise HTTPException(403, "Administrator required")
+    return storage.record(cluster.inventory())
+
+
+@app.get("/api/snapshots")
+def snapshots(limit: int = Query(20, ge=1, le=100), user=Depends(role)):
+    return storage.history(limit)

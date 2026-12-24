@@ -27,3 +27,18 @@ kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-lab port-fo
 ```
 
 Open http://127.0.0.1:8080 to see the plain text AegisCloud response. Press Ctrl+C to end forwarding. Run `colima stop aegis` to free VM memory without deleting the cluster. Repeat the startup commands to resume.
+
+## Phase 3 backend
+
+With the lab running and Python 3.13 installed, run from the project root.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+bash scripts/database.sh
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Use Ctrl+C in the server terminal to stop the API. Stop the database with `docker --context colima-aegis stop aegis-postgres`. Reuse the database script to start it again. PostgreSQL 17 stores data in volume aegis-pg17 inside Colima and publishes on 127.0.0.1 port 55432. Keep .local files private and intact. Losing the VM can destroy the volume. A volume is not a backup.
+
+See [API access](API.md) and [testing](TESTING.md).
