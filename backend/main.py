@@ -16,12 +16,20 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 bearer = HTTPBearer(auto_error=False)
 
 
+def denied(reason):
+    try:
+        storage.event("access_denied", reason=reason)
+    except (OSError, psycopg.Error):
+        logging.getLogger("uvicorn.error").warning(json.dumps({"event": "audit_unavailable"}))
+
+
 def role(auth=Depends(bearer)):
     if auth:
         for name in ("viewer", "admin"):
             token = (storage.LOCAL / f"{name}.token").read_bytes().strip()
             if token and secrets.compare_digest(auth.credentials.encode(), token):
                 return name
+    denied("authentication_required")
     raise HTTPException(401, "Bearer token required", headers={"WWW-Authenticate": "Bearer"})
 
 
@@ -50,6 +58,7 @@ def live(user=Depends(role)):
 @app.post("/api/snapshots", status_code=201)
 def capture(user=Depends(role)):
     if user != "admin":
+        denied("administrator_required")
         raise HTTPException(403, "Administrator required")
     return storage.record(cluster.inventory())
 
@@ -63,3 +72,17 @@ def snapshots(limit: int = Query(20, ge=1, le=100), user=Depends(role)):
 def events(limit: int = Query(20, ge=1, le=100), user=Depends(role)):
     """Recent recovery incidents, verification results and replica changes."""
     return storage.events(limit)
+
+
+@app.get("/api/anomalies/latest")
+def anomalies(user=Depends(role)):
+    from .detection import latest
+    return latest()
+
+
+@app.get("/api/security/report")
+def security_report(user=Depends(role)):
+    if user != "admin":
+        denied("administrator_required")
+        raise HTTPException(403, "Administrator required")
+    return storage.audit_report()

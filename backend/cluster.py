@@ -6,7 +6,7 @@ from .storage import LOCAL
 
 def inventory():
     result = subprocess.run([
-        "kubectl", "--kubeconfig", str(LOCAL / "kubeconfig"),
+        "kubectl", "--kubeconfig", str(LOCAL / "aegis-inventory"),
         "--context", "kind-aegis", "--namespace", "aegis-lab",
         "--request-timeout=5s", "get", "nodes,pods,deployments,services", "-o", "json"
     ], capture_output=True, check=True, timeout=12)

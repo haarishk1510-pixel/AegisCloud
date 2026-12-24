@@ -40,3 +40,20 @@ def events(limit):
     with connect() as db:
         return db.execute("SELECT * FROM lab_events ORDER BY id DESC LIMIT %s",
                           (limit,)).fetchall()
+
+
+def audit_report():
+    with connect() as db:
+        counts = db.execute("""
+            SELECT kind,count(*) AS total, max(observed_at) AS latest FROM lab_events
+            WHERE observed_at > now()-interval '24 hours'
+              AND kind IN ('access_denied','anomaly','manual_review','rollback_applied')
+            GROUP BY kind ORDER BY kind
+        """).fetchall()
+        recent = db.execute("""
+            SELECT id,observed_at,kind,details FROM lab_events
+            WHERE observed_at > now()-interval '24 hours'
+              AND kind IN ('access_denied','anomaly','manual_review','rollback_applied')
+            ORDER BY id DESC LIMIT 50
+        """).fetchall()
+    return dict(hours=24, counts=counts, recent=recent)

@@ -13,3 +13,5 @@ The [local API](API.md) now reads live cluster inventory and saves PostgreSQL sn
 [Local Grafana dashboard](http://127.0.0.1:3000/d/aegis) shows demo CPU, memory, network, request logs and collector status. See [monitoring setup](SETUP.md#phase-4-monitoring) for access.
 
 [Recovery and autoscaling](SETUP.md#phase-5-recovery-and-autoscaling) combine Kubernetes probes and HPA with a local rollback observer. See [failure drill results](TESTING.md#phase-5-drills).
+
+[Local security controls](SECURITY.md) cover the three runtime identities, demo namespace isolation and access reporting. Follow [collector setup](SETUP.md#phase-6-access-and-anomaly-collector) to enable live CPU, memory and service-proxy latency scoring.

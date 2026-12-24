@@ -4,7 +4,18 @@ import json
 import subprocess
 import time
 
-from .recovery import complete, emit, guard, http_ok, lab
+from .recovery import complete, emit, http_ok, lab as scoped_lab
+
+
+def lab(*args):
+    return scoped_lab(*args, identity="kubeconfig")
+
+
+def guard():
+    server = lab("config", "view", "--minify", "-o", "jsonpath={.clusters[0].cluster.server}")
+    if not server.startswith("https://127.0.0.1:") or lab(
+            "get", "nodes", "-o", "name") != "node/aegis-control-plane":
+        raise RuntimeError("Expected the local single-node Aegis cluster")
 
 
 def get(resource):

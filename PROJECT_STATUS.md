@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 through 5 complete. All later phases pending. Advance only after checking the preceding phase.
+Phases 1 through 5 complete. Phase 6 partially implemented. Phases 7–10 pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -41,4 +41,10 @@ Complete. Four running monitoring pods with zero restarts at inspection and four
 
 Complete. Metrics Server v0.8.1, HTTP probes, bounded CPU HPA, host recovery observer and authenticated event history verified. The demo scaled 1 → 3 → 2 → 1. Native replacement, native restart and custom failed rollout recovery passed. See [measured drill results](TESTING.md#phase-5-drills). Seven pytest cases passed with two existing warnings. API inventory matched kubectl and snapshot 2 was saved.
 
-Next is Phase 6, security controls and anomaly detection. The observer still uses the local administrator kubeconfig and holds its rollback baseline in memory. The lab is single-node.
+## Phase 6 implementation
+
+Scoped runtime RBAC, owner-only renewable credentials, demo network policy, access-denial history, admin reporting and live anomaly detection implemented. The recovery worker still holds its verified template in memory. Fourteen offline tests passed with two existing warnings. Synthetic evaluation flagged 30/30 injected spikes with 3/60 false alerts. The policy test client was blocked and removed. All four monitoring targets and the Grafana/Loki trace passed after the changes.
+
+Partial scope. Trivy vulnerability scanning and Checkov misconfiguration scanning are not implemented. Phase 7 has not started.
+
+Live sample 17 scored normal against 16 previous measurements (0.000993 CPU cores, 368640 bytes working memory, 3.04 ms proxy latency). All 13 RBAC checks and the API audit check passed. Refresh the eight-hour Kubernetes credentials with `.venv/bin/python scripts/access.py`.

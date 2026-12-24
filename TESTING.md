@@ -35,3 +35,9 @@ Wait for the observer to verify recovery before starting another drill. If inter
 | Invalid readiness path | Template change at 0.09 s | Restored template and HTTP passed at 36.95 s |
 
 These are single-run wall times measured by polling. The first observation is not the controller detection time. The observer missed the short pod replacement between polls, but the drill recorded it. During liveness failure the HPA temporarily lacked a CPU reading for the unready pod. The failed rollout retained one available replica. PostgreSQL recorded the deadline breach, generation 7 rollback and successful worker verification 37.0 seconds after the observer flagged degradation.
+
+## Phase 6 checks
+
+Run `.venv/bin/python -m pytest -q -s` for the offline suite. The deterministic synthetic holdout trains on 120 samples, then evaluates 60 clean observations and 30 separately generated observations with one metric multiplied by four. The measured result was 3 false alerts out of 60 clean samples (5%) and 30 detected spikes out of 30. These results do not estimate real-world accuracy.
+
+Run `bash scripts/verify_isolation.sh` to test the expected demo path, block an isolated client and remove it. Run `.venv/bin/python scripts/verify_phase6.py` after 17 live observations. This checks 13 expected permission decisions, reads inventory, intentionally generates one viewer denial, confirms admin reporting and requires a scored sample. The test denial is a real audit record.

@@ -8,24 +8,16 @@ import psycopg
 from .storage import LOCAL, event
 
 
-def lab(*args):
-    return subprocess.run(["kubectl", "--kubeconfig", str(LOCAL/"kubeconfig"),
+def lab(*args, identity="aegis-recovery"):
+    return subprocess.run(["kubectl", "--kubeconfig", str(LOCAL/identity),
                            "--context", "kind-aegis", "-n", "aegis-lab",
                            "--request-timeout=6s", *args], timeout=10, check=True,
                           capture_output=True, text=True).stdout.strip()
 
 
-def guard():
-    server = lab("config", "view", "--minify", "-o", "jsonpath={.clusters[0].cluster.server}")
-    if not server.startswith("https://127.0.0.1:") or lab(
-            "get", "nodes", "-o", "name") != "node/aegis-control-plane":
-        raise RuntimeError("Expected the local single-node Aegis cluster")
-
-
 def http_ok():
     try:
-        return lab("exec", "deploy/demo", "--", "wget", "-q", "-T", "3", "-O",
-                   "-", "http://demo/") == "AegisCloud"
+        return lab("get", "--raw", "/api/v1/namespaces/aegis-lab/services/demo:80/proxy/") == "AegisCloud"
     except subprocess.SubprocessError:
         return False
 
@@ -101,7 +93,9 @@ class Observer:
 
 
 def main():
-    guard()
+    server = lab("config", "view", "--minify", "-o", "jsonpath={.clusters[0].cluster.server}")
+    if not server.startswith("https://127.0.0.1:"):
+        raise RuntimeError("Expected the local Aegis cluster")
     observer = Observer()
     while True:
         try:

@@ -36,6 +36,7 @@ With the lab running and Python 3.13 installed, run from the project root.
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
 bash scripts/database.sh
+.venv/bin/python scripts/access.py
 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -67,6 +68,24 @@ bash scripts/scaling.sh
 .venv/bin/python -m backend.recovery
 ```
 
-Keep one observer running in its own terminal and wait for the verified event before deploying changes. Restart the API after upgrading its code. Stop the observer with Ctrl+C. Kubernetes probes and autoscaling continue without it. The observer needs PostgreSQL and the local Kind administrator kubeconfig. It keeps the last verified pod template in memory. Restarting it during an outage loses that baseline. If no baseline exists, inspect deployment history and restore a reviewed revision manually.
+Keep one observer running in its own terminal and wait for the verified event before deploying changes. Restart the API after upgrading its code. Stop the observer with Ctrl+C. Kubernetes probes and autoscaling continue without it. The observer needs PostgreSQL and the scoped aegis-recovery kubeconfig. It keeps the last verified pod template in memory. Restarting it during an outage loses that baseline. If no baseline exists, inspect deployment history and restore a reviewed revision manually.
 
 The setup script fetches five checksum-pinned Kubernetes SIGs Metrics Server v0.8.1 manifests, uses the dedicated node's public certificate chain for kubelet verification and applies the demo and HPA. The upstream aggregated API registration skips server certificate verification on the API server to Metrics Server connection. Keep this setup confined to the local lab.
+
+## Phase 6 access and anomaly collector
+
+For an existing Phase 5 installation, update dependencies, initialize the new table and provision identities from the project root.
+
+```sh
+.venv/bin/python -m pip install -r requirements.lock
+.venv/bin/python -m backend.bootstrap
+.venv/bin/python scripts/access.py
+```
+
+Restart your API and recovery terminals after changing their code. With Prometheus and the demo ready, run one collector in a separate terminal.
+
+```sh
+.venv/bin/python -m backend.telemetry
+```
+
+Stop it with Ctrl+C. Allow about four minutes for 17 observations. Run `.venv/bin/python scripts/access.py` again before the eight-hour credentials expire or when restarting the cluster. Each new request or sample reads the refreshed files. The provisioning script needs the dedicated administrator kubeconfig. See [local controls](SECURITY.md).

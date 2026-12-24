@@ -43,3 +43,13 @@ def test_events(headers, monkeypatch):
     assert client.get("/api/events").status_code == 401
     assert client.get("/api/events?limit=0", headers=headers).status_code == 422
     assert client.get("/api/events", headers=headers).json() == [{"kind": "verified"}]
+
+
+def test_admin_report(headers, monkeypatch):
+    audit = []
+    monkeypatch.setattr(storage, "event", lambda kind, **kw: audit.append((kind, kw)))
+    monkeypatch.setattr(storage, "audit_report", lambda: {"counts": []})
+    assert client.get("/api/security/report", headers=headers).status_code == 403
+    assert audit == [("access_denied", {"reason": "administrator_required"})]
+    assert client.get("/api/security/report", headers={"Authorization": "Bearer admin"}).status_code == 200
+    assert client.get("/api/anomalies/latest").status_code == 401

@@ -49,7 +49,7 @@ Prometheus v3.5.1 scrapes four targets every 15 seconds. It reads CPU, working m
 
 Alloy discovers demo pods using namespace-scoped access to pods and logs. A request to /cgi-bin/request emits a bounded marker. Alloy counts matching log lines and forwards logs to Loki. The counter can reset or replay during collector restarts. It excludes root requests and readiness probes. No latency instrumentation yet.
 
-Grafana 12.3.1 queries both backends from inside Kubernetes. Only the Grafana port is forwarded to the Mac. Internal metrics and log endpoints trust the isolated lab network. Network policy enforcement is pending. Avoid sending private information as request markers.
+Grafana 12.3.1 queries both backends from inside Kubernetes. Only the Grafana port is forwarded to the Mac. Internal metrics and log endpoints trust the isolated lab network. Phase 6 restricts the demo namespace. The monitoring namespace remains internal. Avoid sending private information as request markers.
 
 ## Phase 5 control loops
 
@@ -57,3 +57,11 @@ Grafana 12.3.1 queries both backends from inside Kubernetes. Only the Grafana po
 - Metrics Server samples kubelet resources every 15 seconds. The HPA uses average CPU relative to the 10m request per container. Its 60% target means 6m per replica. It allows one to three replicas and waits through a 45-second stabilization window before removing at most one replica per 15 seconds. Prometheus independently records monitoring data.
 - The host observer polls the fixed demo Deployment, checks the observed generation and replica counts, and fetches the expected HTTP response through the demo Service. A failed rollout must exceed its 35-second progress deadline before a rollback. A version check protects concurrent edits. The observer only replaces the pod template, leaves scaling to Kubernetes and records a manual review event if rollback verification exceeds 75 seconds.
 - The PostgreSQL lab_events table records observations, replica changes and drill outcomes. Event times are observation times. Polling may miss short transitions.
+
+## Phase 6 data flow
+
+The Python collector queries Prometheus through the Kubernetes API every 15 seconds plus collection time. It reads one-minute CPU rate in cores and working memory in bytes for the lab web container. It times an HTTP request over the warmed Kubernetes service proxy connection and checks the response body. Latency includes the proxy and local networking. Failed measurements are skipped instead of replaced with zero.
+
+PostgreSQL stores each measurement. The detector uses up to 240 earlier samples within two hours and scores a held-out sample. Isolation Forest uses 64 trees and a fixed seed. For each signal, positive deviations use a median and scaled median absolute deviation with minimum spreads of 0.001 cores, 256 KiB and 1 ms. A three-spread increase with isolation score at least 0.55 produces a warning. Six and twelve spreads trigger high and critical alerts independently, including on previously constant signals. These thresholds are provisional.
+
+Nearby recovery and scaling events from the preceding two minutes are linked by time only. The collector writes alert events and takes no corrective action. Historical measurement rows currently accumulate without automatic deletion.
