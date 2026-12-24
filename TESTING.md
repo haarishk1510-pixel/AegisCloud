@@ -69,3 +69,17 @@ The first scheduled set contained five inventory snapshots, 29 events, 102 measu
 The measurements include archive retrieval, decryption, integrity checks, scratch database startup, restore, comparison and cleanup. They exclude VM provisioning and application cutover. A six-hour schedule targets roughly six hours of potential data loss under normal operation. The measured archive ages are point-in-time observations. Sleep, process downtime and failed backups can extend the gap.
 
 The offline suite passed 19 tests with two pre-existing deprecation warnings. The cadence test uses simulated elapsed time. The initial scheduled run was observed live. The next six-hour run was not observed. Run `cd frontend && npm test -- --grep "backup permissions"` for the browser drill. It creates one real backup and tests the MinIO restore. The offline recover-files test uses synthetic data and never writes actual application data to a plaintext directory.
+
+## Final integration run
+
+Use the [first-run guide](SETUP.md#first-run) and wait for the recovery worker to verify its baseline. The browser suite expects historical events, including a degradation. On a fresh lab, run the evaluation before the full Playwright suite. Start the Grafana port forward, telemetry collector and backup service first.
+
+```sh
+bash scripts/check.sh
+bash scripts/evaluate.sh
+(cd frontend && npm test)
+```
+
+The evaluation deliberately interrupts demo service and changes its readiness path. It only targets the dedicated Kind lab. Do not run during another drill or a release. It saves benchmark samples and drill logs in a unique .local/results directory. The 55-second CPU task has its own timeout. The resource drill intentionally exits once, then fills a 12 MiB file on a memory-backed volume in a separate capped pod. It requires a measured memory reading and removes the test pod. The rollout drill retains a cleanup fallback if the worker fails. Check for the worker's rollback_applied event before attributing recovery to the worker.
+
+The final campaign ran these steps individually, with the separate resource drill during HPA cooldown. The repeat script serializes those drills. Chrome tests write one inventory snapshot and one backup. The incident review browser test intercepts the write. The live recovery test uses isolated databases. See [results and scope](BENCHMARKS.md).

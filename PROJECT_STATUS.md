@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 through 5 complete. Phase 6 partially implemented. Phase 7 console implemented. Phase 8 locally verified. Phase 9 verified locally. Phase 10 pending. Advance only after checking the preceding phase.
+Phases 1 through 5 complete. Phase 6 partially implemented. Phase 7 console implemented. Phase 8 locally verified. Phase 9 verified locally. Phase 10 verified locally.
 
 ## Baseline
 
@@ -65,4 +65,11 @@ MinIO was built in Colima from the pinned upstream source release after public i
 
 The admin dashboard supports backup creation, test restores and verification history. Local checks passed 19 Python tests, the production frontend build and the live Playwright backup test. The scheduler requires a running process. One full six-hour interval has not yet been observed. See [scope and recovery](RECOVERY.md) and [measured results](TESTING.md#phase-9-recovery-drills).
 
-Phase 10 integration, benchmarking and GitHub preparation remain pending.
+
+## Phase 10 results
+
+The local integration and portfolio campaign finished on 24 December 2026. The Python suite passed 22 tests, six Playwright cases passed, and the benchmark validated 400 requests. Verified bounded CPU and memory exercises, container restart, pod replacement, failed rollout rollback and both encrypted restore sources. The demo finished with one ready replica and Terraform reported zero drift.
+
+[Benchmark report](BENCHMARKS.md) · [Raw recovery observations](docs/results/recovery.json) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
+The repository is prepared locally. No remote, publication, hosted workflow result or license selection is implied. Phase 6 scanning remains outside the implementation. The single-node lab, manual credential renewal, memory-only rollback baseline and local-only recovery copies remain limitations.

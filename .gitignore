@@ -14,3 +14,14 @@ dist/
 *.tfplan
 *.pem
 *.key
+# Local drill outputs, credentials and exported recovery material
+*.dump
+*.enc
+*.token
+*.kubeconfig
+*.tfvars.json
+*.sqlite*
+*.db
+*.log
+playwright-report/
+test-results/

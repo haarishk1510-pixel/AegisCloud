@@ -8,6 +8,39 @@ bash scripts/preflight.sh
 
 This lists hardware and tool locations without installing anything. A missing executable means the shell cannot find it. Services intended to run in containers need no host executable. Python package versions in the inspection came from the active Miniconda environment. Use a project virtual environment for development.
 
+## First run
+
+Use an Apple Silicon Mac with hardware virtualization, Docker CLI and buildx, Colima, Kind, kubectl, Git, Python 3.13, npm and Node 24. The tested machine had 16 GiB RAM. Reserve 4 CPUs, 6 GiB RAM and a 24 GiB VM disk plus extra host space for downloads and builds. The first setup needs internet access to obtain public software. Chrome is needed only for browser tests. No AWS login or GitHub token is required.
+
+1. Start with [Run the local demo](#run-the-local-demo). Review the Terraform plan, deploy the demo and close its optional port forward when finished.
+2. Prepare the rest of the lab from the repository root. The MinIO build may take several minutes.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+(cd frontend && npm ci && npm run build)
+bash scripts/database.sh
+bash scripts/monitoring.sh
+bash scripts/scaling.sh
+.venv/bin/python scripts/access.py
+bash scripts/minio.sh
+```
+
+3. Run each command below in a separate terminal from the repository root. Run only one instance of each process.
+
+```sh
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+.venv/bin/python -m backend.telemetry
+.venv/bin/python -m backend.recovery
+.venv/bin/python -m backend.backups schedule
+kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-monitoring port-forward --address=127.0.0.1 svc/grafana 3000:3000
+```
+
+4. Run `pbcopy < .local/viewer.token` in another terminal. Open [AegisCloud](http://127.0.0.1:8000/), paste the token and clear the clipboard with `pbcopy < /dev/null`. Use the admin token for inventory capture and backup management. Wait at least four minutes for the initial anomaly baseline.
+5. To pause, stop the host processes with Ctrl+C and run `colima stop aegis`. Restart with `bash scripts/cluster.sh`, refresh the monitoring, scaling and access configuration, then repeat step 3. Check `bash scripts/infra.sh drift` before a local release. Keep the project-local credentials and Terraform state.
+
+The sections below describe individual components. Skip anything already running.
+
 ## Phase 2 readiness
 
 After provisioning, run `bash scripts/preflight.sh --ready`. This also checks for Docker, kubectl, Kind and Colima, contacts the dedicated Docker engine, queries the Kubernetes API readiness endpoint and waits for Ready nodes. A nonzero exit means the check failed. It does not provision anything.

@@ -1,0 +1,178 @@
+[
+  {
+    "time": "2026-12-24T17:55:31.937801+00:00",
+    "kind": "replicas_changed",
+    "details": {
+      "previous": 1,
+      "replicas": 3
+    }
+  },
+  {
+    "time": "2026-12-24T17:55:32.657125+00:00",
+    "kind": "scale_up_verified",
+    "details": {
+      "metrics": [
+        {
+          "type": "Resource",
+          "resource": {
+            "name": "cpu",
+            "current": {
+              "averageValue": "56m",
+              "averageUtilization": 560
+            }
+          }
+        }
+      ],
+      "seconds": 30.5,
+      "replicas": 3
+    }
+  },
+  {
+    "time": "2026-12-24T17:56:36.783252+00:00",
+    "kind": "resource_drill_verified",
+    "details": {
+      "memory": "12880Ki",
+      "restarts": 1,
+      "exit_code": 42,
+      "ready_from_creation_s": 3.2,
+      "sample_from_creation_s": 23.98
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:03.300797+00:00",
+    "kind": "replicas_changed",
+    "details": {
+      "previous": 3,
+      "replicas": 2
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:17.876220+00:00",
+    "kind": "replicas_changed",
+    "details": {
+      "previous": 2,
+      "replicas": 1
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:19.276914+00:00",
+    "kind": "scale_down_verified",
+    "details": {
+      "peak": 3,
+      "seconds_from_start": 137.1
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:50.693841+00:00",
+    "kind": "drill_detected",
+    "details": {
+      "drill": "pod",
+      "seconds": 0.09
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:51.095988+00:00",
+    "kind": "degraded",
+    "details": {
+      "desired": 1,
+      "available": 0
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:51.782831+00:00",
+    "kind": "drill_verified",
+    "details": {
+      "drill": "pod",
+      "total_seconds": 1.18,
+      "detection_seconds": 0.09
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:53.174745+00:00",
+    "kind": "recovered",
+    "details": {
+      "recovery": "without worker mutation",
+      "seconds_since_detection": 2.07
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:58.139647+00:00",
+    "kind": "drill_detected",
+    "details": {
+      "drill": "liveness",
+      "seconds": 0.1
+    }
+  },
+  {
+    "time": "2026-12-24T17:57:59.399073+00:00",
+    "kind": "degraded",
+    "details": {
+      "desired": 1,
+      "available": 1
+    }
+  },
+  {
+    "time": "2026-12-24T17:58:41.248200+00:00",
+    "kind": "drill_verified",
+    "details": {
+      "drill": "liveness",
+      "total_seconds": 43.23,
+      "detection_seconds": 0.1
+    }
+  },
+  {
+    "time": "2026-12-24T17:58:42.537076+00:00",
+    "kind": "recovered",
+    "details": {
+      "recovery": "without worker mutation",
+      "seconds_since_detection": 43.13
+    }
+  },
+  {
+    "time": "2026-12-24T17:58:47.630167+00:00",
+    "kind": "drill_detected",
+    "details": {
+      "drill": "rollout",
+      "seconds": 0.1
+    }
+  },
+  {
+    "time": "2026-12-24T17:58:48.742150+00:00",
+    "kind": "degraded",
+    "details": {
+      "desired": 1,
+      "available": 1
+    }
+  },
+  {
+    "time": "2026-12-24T17:59:23.513861+00:00",
+    "kind": "deadline_exceeded",
+    "details": {
+      "generation": 13
+    }
+  },
+  {
+    "time": "2026-12-24T17:59:23.550077+00:00",
+    "kind": "rollback_applied",
+    "details": {
+      "generation": 13
+    }
+  },
+  {
+    "time": "2026-12-24T17:59:24.410650+00:00",
+    "kind": "drill_verified",
+    "details": {
+      "drill": "rollout",
+      "total_seconds": 36.89,
+      "detection_seconds": 0.1
+    }
+  },
+  {
+    "time": "2026-12-24T17:59:25.644859+00:00",
+    "kind": "recovered",
+    "details": {
+      "recovery": "worker rollback",
+      "seconds_since_detection": 36.9
+    }
+  }
+]
