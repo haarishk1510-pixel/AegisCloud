@@ -1,0 +1,35 @@
+name: AegisCloud verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install locked tools and dependencies
+        run: |
+          bash scripts/tools.sh
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.lock
+          npm --prefix frontend ci --no-audit --no-fund
+      - name: Validate configuration, test backend and build console
+        run: bash scripts/check.sh
+      - name: Build image and verify a disposable Kind deployment
+        run: bash scripts/ci-cluster.sh

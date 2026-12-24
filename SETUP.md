@@ -18,10 +18,14 @@ Do not commit local configuration, credentials, database dumps or Terraform stat
 
 ## Run the local demo
 
-With Docker CLI, kubectl, Colima and Kind installed, run from the repository root. The first run downloads images. The second script applies the demo manifest and checks DNS and HTTP inside the pod.
+With Docker CLI, kubectl, Colima and Kind installed, run from the repository root. The first run downloads images. Review the saved Terraform plan before applying it. The demo script builds and loads the local workload image and checks DNS and HTTP.
 
 ```sh
 bash scripts/cluster.sh
+bash scripts/tools.sh
+bash scripts/infra.sh plan
+# Review the proposed namespaces and network policies before continuing.
+bash scripts/infra.sh apply
 bash scripts/demo.sh
 kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-lab port-forward service/demo 8080:80
 ```

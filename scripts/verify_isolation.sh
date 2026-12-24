@@ -2,11 +2,18 @@
 # Test the policy with a disposable, non-demo client in the dedicated namespace.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-labctl() { kubectl --kubeconfig .local/kubeconfig --context kind-aegis -n aegis-lab "$@"; }
-[[ "$(labctl get nodes -o name)" == node/aegis-control-plane ]]
+case "${1:-local}" in
+  local) cluster=aegis; export KUBECONFIG="$PWD/.local/kubeconfig" ;;
+  ci) cluster=aegis-ci; : "${KUBECONFIG:?CI kubeconfig required}" ;;
+  *) exit 2 ;;
+esac
+labctl() { kubectl --context "kind-$cluster" -n aegis-lab "$@"; }
+[[ "$(labctl get nodes -o name)" == "node/$cluster-control-plane" ]]
 ip=$(labctl get svc demo -o jsonpath='{.spec.clusterIP}')
 [[ "$(labctl exec deploy/demo -- wget -qT 4 -O- "http://$ip/")" == AegisCloud ]]
-client=$(labctl create -f - -o name <<'YAML'
+image=$(labctl get deploy/demo -o 'jsonpath={.spec.template.spec.containers[0].image}')
+[[ "$image" =~ ^aegis-demo:[a-f0-9]{16}$ ]]
+client=$(labctl create -f - -o name <<YAML
 apiVersion: v1
 kind: Pod
 metadata:
@@ -22,7 +29,8 @@ spec:
     seccompProfile: {type: RuntimeDefault}
   containers:
     - name: client
-      image: busybox:1.37.0
+      image: "$image"
+      imagePullPolicy: Never
       command: ["sleep", "50"]
       securityContext:
         allowPrivilegeEscalation: false

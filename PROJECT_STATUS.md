@@ -1,6 +1,6 @@
 # AegisCloud progress
 
-Phases 1 through 5 complete. Phase 6 partially implemented. Phase 7 console implemented. Phases 8–10 pending. Advance only after checking the preceding phase.
+Phases 1 through 5 complete. Phase 6 partially implemented. Phase 7 console implemented. Phase 8 locally verified. Phases 9–10 pending. Advance only after checking the preceding phase.
 
 ## Baseline
 
@@ -45,7 +45,7 @@ Complete. Metrics Server v0.8.1, HTTP probes, bounded CPU HPA, host recovery obs
 
 Scoped runtime RBAC, owner-only renewable credentials, demo network policy, access-denial history, admin reporting and live anomaly detection implemented. The recovery worker still holds its verified template in memory. Fourteen offline tests passed with two existing warnings. Synthetic evaluation flagged 30/30 injected spikes with 3/60 false alerts. The policy test client was blocked and removed. All four monitoring targets and the Grafana/Loki trace passed after the changes.
 
-Partial scope. Trivy vulnerability scanning and Checkov misconfiguration scanning are not implemented. Phase 7 has not started.
+Partial scope. Trivy vulnerability scanning and Checkov misconfiguration scanning are not implemented.
 
 Live sample 17 scored normal against 16 previous measurements (0.000993 CPU cores, 368640 bytes working memory, 3.04 ms proxy latency). All 13 RBAC checks and the API audit check passed. Refresh the eight-hour Kubernetes credentials with `.venv/bin/python scripts/access.py`.
 
@@ -53,4 +53,10 @@ Live sample 17 scored normal against 16 previous measurements (0.000993 CPU core
 
 The user approved proceeding with the console while Phase 6 scanning remains outstanding. The production React build runs on the FastAPI origin. Seven views provide live inventory, selectable charts, topology, deployment status, incidents, security reporting, snapshot history and event logs. The collector now records network I/O. Administrator actions include inventory capture and event acknowledgement. No cluster mutations or database restore actions are exposed in the browser.
 
-TypeScript and Vite built successfully. Five Playwright cases passed across runs and 15 pytest tests passed. Two real inventory snapshots were created during verification. The API, collector and observer were left running. Phase 8 has not started.
+TypeScript and Vite built successfully. Five Playwright cases passed across runs and 15 pytest tests passed. Two real inventory snapshots were created during verification. The API, collector and observer were left running.
+
+## Phase 8 results
+
+The Terraform lab module adopted the two existing namespaces and both lab NetworkPolicies. Only project labels changed during adoption. Confirmed drift detection, repair and zero final changes. The Dockerfile packages the existing demo startup code. Both the temporary cluster and the permanent lab passed delivery checks. The [workflow](.github/workflows/verify.yml) passed actionlint and its project scripts ran locally. No Git remote is configured, so no hosted run, push or publication occurred. Trivy and Checkov remain outside the workflow. See [delivery](DELIVERY.md) and [test evidence](TESTING.md#phase-8-verification).
+
+Phase 9 backup and disaster recovery is pending.

@@ -47,3 +47,11 @@ Run `bash scripts/verify_isolation.sh` to test the expected demo path, block an 
 After building and starting the lab, run `cd frontend && npm test` with Google Chrome installed. The tests expect a ready node, telemetry and earlier verified and degraded events. Each full run creates one real inventory snapshot. To skip that write, use `npm test -- --grep-invert 'administrator saves'`. Screenshots and temporary artifacts stay in .local.
 
 Five Playwright cases passed across runs, covering admin capture, viewer access, snapshot persistence, desktop and 390px mobile views, theme switching, topology, chart selection, event filtering, incident review controls and automatic refresh. The review UI test intercepts the write. A separate live PostgreSQL transaction confirmed review insertion and idempotence and was rolled back. The Python suite passed 15 tests with two existing dependency warnings.
+
+## Phase 8 verification
+
+The Mac ran actionlint 1.7.12, Terraform 1.17.3 validation, 15 passing Python tests and the Vite production build. Two existing Python deprecation warnings remain. A controlled namespace label change returned Terraform detailed exit code 2. Applying the one-label repair restored a zero-change plan.
+
+The temporary aegis-ci cluster provisioned four Terraform resources, produced a clean second plan, accepted the HPA server dry run and deployed the locally built image. One HTTP startup request timed out before the retry passed. DNS, the root page, the logged request and network isolation passed. Cleanup removed only the temporary cluster.
+
+The permanent release passed after correcting a kubectl summary command. The second deployment reported unchanged. The monitoring request matched Loki, all four scrape targets were up, the API returned live scored data and 13 RBAC checks passed. The hosted Linux job remains untested. See [delivery instructions](DELIVERY.md).

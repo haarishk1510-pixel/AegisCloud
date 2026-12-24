@@ -17,3 +17,5 @@ The [local API](API.md) now reads live cluster inventory and saves PostgreSQL sn
 [Recovery and autoscaling](SETUP.md#phase-5-recovery-and-autoscaling) combine Kubernetes probes and HPA with a local rollback observer. See [failure drill results](TESTING.md#phase-5-drills).
 
 [Local security controls](SECURITY.md) cover the three runtime identities, demo namespace isolation and access reporting. Follow [collector setup](SETUP.md#phase-6-access-and-anomaly-collector) to enable live CPU, memory and service-proxy latency scoring.
+
+[Terraform and delivery](DELIVERY.md) explains ownership, drift checks, disposable CI and release to the permanent lab. Run `bash scripts/check.sh` for local validation.

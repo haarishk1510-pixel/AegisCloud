@@ -29,7 +29,7 @@ flowchart LR
 - Put the demo in aegis-lab and telemetry in aegis-monitoring. Begin with short retention (6 hours for metrics, 24 hours for logs). Collect node and pod metrics from kubelet, deployment state from the Kubernetes API and request latency from the demo. Show unknown or stale readings explicitly. Choose a policy-enforcing network plugin before testing isolation.
 - Kubernetes restarts unhealthy containers and replaces missing pods. Readiness controls traffic. The custom worker will record failed rollouts, restore a known good revision once, verify readiness and HTTP success, then escalate persistent failure. HPA owns replica count. Terraform must avoid resetting it.
 - Use separate read and action identities. Restrict mutations to the demo namespace and approved operations. Require administrator access for changes and record actor, time and outcome. Keep drill permissions separate. Use a labeled test dataset for anomaly evaluation and reserve live incident claims for observed events.
-- Terraform modules will own durable namespace and policy configuration. Versioned manifests own workloads. Review drift plans before applying. Hosted CI may verify a disposable cluster only. Local deployment remains explicit.
+- Terraform owns durable namespace and policy configuration. Versioned manifests own workloads. Review drift plans before applying. Hosted CI may verify a disposable cluster only. Local deployment remains explicit.
 
 ## AWS learning map
 
@@ -69,3 +69,19 @@ Nearby recovery and scaling events from the preceding two minutes are linked by 
 ## Phase 7 console
 
 FastAPI serves the compiled React, TypeScript and Tailwind assets after the API routes. The browser holds a bearer token in memory and polls the same origin 15 seconds after each refresh. A failed refresh labels the previous result as stale. The API checks roles independently of the browser. Inventory comes from Kubernetes, history comes from PostgreSQL, and telemetry comes from the collector. The topology follows node assignments and app label matches in the demo namespace.
+
+## Phase 8 infrastructure ownership
+
+Terraform owns the two namespaces and lab network policies. Kubernetes manifests own the demo Deployment, Service and HPA. The role provisioning script owns the scoped service accounts and bindings. The monitoring renderer manages the monitoring workloads and claims. Terraform state remains local and untracked.
+
+```mermaid
+flowchart LR
+  Git[Checkout] --> Checks[Tests and build]
+  Checks --> CI[Temporary Kind cluster]
+  CI --> Fresh[Apply isolated Terraform state]
+  Fresh --> Smoke[Image rollout, DNS, HTTP and isolation]
+  Smoke --> Cleanup[Delete temporary cluster]
+  Mac[Local release] --> ChecksLocal[Tests and clean drift plan]
+  ChecksLocal --> Load[Build and load demo image]
+  Load --> Lab[Permanent Kind lab]
+```

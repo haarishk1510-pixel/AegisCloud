@@ -5,7 +5,7 @@ umask 077
 export KUBECONFIG="$PWD/.local/kubeconfig"
 ns=aegis-monitoring
 labctl() { kubectl --context kind-aegis "$@"; }
-labctl create namespace "$ns" --dry-run=client -o yaml | labctl apply -f -
+labctl get namespace "$ns" -o name
 if [[ ! -s .local/grafana-password ]]; then
   openssl rand -hex 24 | tr -d '\n' > .local/grafana-password
 fi

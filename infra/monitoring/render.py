@@ -18,7 +18,6 @@ def add(kind, name, version="v1", namespace=ns, **fields):
     items.append(dict(apiVersion=version, kind=kind, metadata=meta, **fields))
 
 
-add("Namespace", ns, namespace=None)
 rbac = "rbac.authorization.k8s.io/v1"
 for account, scope, resources, verbs in [
     ("prometheus", None, ["nodes/metrics"], ["get"]),

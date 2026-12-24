@@ -48,9 +48,8 @@ cluster = json.loads(admin("config", "view", "--minify", "--raw", "-o",
 if not cluster["server"].startswith("https://127.0.0.1:"):
     raise SystemExit("Expected local cluster")
 local.chmod(0o700)
-print(admin("apply", "-f", str(root/"infra/isolation.yaml")))
-if not admin("get", "namespace", "aegis-monitoring", "--ignore-not-found", "-o", "name"):
-    print(admin("create", "namespace", "aegis-monitoring"))
+for namespace in (ns, "aegis-monitoring"):
+    admin("get", "namespace", namespace, "-o", "name")
 accounts = ["aegis-inventory", "aegis-recovery", "aegis-telemetry"]
 for name in accounts:
     apply("ServiceAccount", name, ns, automountServiceAccountToken=False)
