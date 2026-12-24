@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+*.pem
+*.key
